@@ -25,3 +25,7 @@ Route::get('/attendance', [AttendanceController::class, 'index'])
 Route::post('/attendance', [AttendanceController::class, 'store'])
     ->middleware('auth')
     ->name('attendance.store');
+
+Route::get('/attendance/list', [AttendanceController::class, 'list'])
+    ->middleware('auth')
+    ->name('attendance.list');
