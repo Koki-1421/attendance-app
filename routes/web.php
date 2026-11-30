@@ -29,3 +29,13 @@ Route::post('/attendance', [AttendanceController::class, 'store'])
 Route::get('/attendance/list', [AttendanceController::class, 'list'])
     ->middleware('auth')
     ->name('attendance.list');
+
+Route::get('/attendance/{id}', [AttendanceController::class, 'show'])
+->middleware('auth')
+->whereNumber('id')
+->name('attendance.show');
+
+Route::post('/attendance/{id}', [AttendanceController::class, 'apply'])
+    ->middleware('auth')
+    ->whereNumber('id')
+    ->name('attendance.apply');
