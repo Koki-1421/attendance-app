@@ -13,16 +13,30 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use App\Http\Responses\LoginResponse;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use App\Http\Responses\LogoutResponse;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
      */
-    public function register(): void
-    {
-        //
-    }
+public function register(): void
+{
+    $this->app->singleton(
+        LoginResponseContract::class,
+        LoginResponse::class
+    );
+
+    $this->app->singleton(
+        LogoutResponseContract::class,
+        LogoutResponse::class
+    );
+}
 
     /**
      * Bootstrap any application services.
@@ -32,7 +46,20 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(function () {
             return view('user.user-login');
         });
-        
+        Fortify::authenticateUsing(function (Request $request) {
+    $isAdminLogin = $request->is('admin/login');
+
+    $user = User::where('email', $request->email)
+        ->where('admin_status', $isAdminLogin)
+        ->first();
+
+    if ($user && Hash::check($request->password, $user->password)) {
+        return $user;
+    }
+
+    return null;
+});
+
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);

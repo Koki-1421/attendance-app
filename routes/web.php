@@ -1,55 +1,71 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceApplicationController;
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
+use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/attendance', [AttendanceController::class, 'index'])
-    ->middleware('auth')
-    ->name('attendance.index');
+// 一般ユーザー用ルート
+Route::middleware(['auth', 'user'])->group(function () {
 
-Route::post('/attendance', [AttendanceController::class, 'store'])
-    ->middleware('auth')
-    ->name('attendance.store');
+    Route::get('/attendance', [AttendanceController::class, 'index'])
+        ->name('attendance.index');
 
-Route::get('/attendance/list', [AttendanceController::class, 'list'])
-    ->middleware('auth')
-    ->name('attendance.list');
+    Route::post('/attendance', [AttendanceController::class, 'store'])
+        ->name('attendance.store');
 
-Route::get('/attendance/{id}', [AttendanceController::class, 'show'])
-->middleware('auth')
-->whereNumber('id')
-->name('attendance.show');
+    Route::get('/attendance/list', [AttendanceController::class, 'list'])
+        ->name('attendance.list');
 
-Route::post('/attendance/{id}', [AttendanceController::class, 'apply'])
-    ->middleware('auth')
-    ->whereNumber('id')
-    ->name('attendance.apply');
+    Route::get('/attendance/{id}', [AttendanceController::class, 'show'])
+        ->whereNumber('id')
+        ->name('attendance.show');
 
+    Route::post('/attendance/{id}', [AttendanceController::class, 'apply'])
+        ->whereNumber('id')
+        ->name('attendance.apply');
+
+    Route::get('/application/{id}', [
+        AttendanceApplicationController::class, 'show'
+    ])
+        ->whereNumber('id')
+        ->name('application.show');
+});
+
+// 修正申請一覧
 Route::get('/stamp_correction_request/list', [
-AttendanceApplicationController::class, 'index'
+    AttendanceApplicationController::class, 'index'
 ])
-    ->middleware('auth')
+    ->middleware(['auth', 'user'])
     ->name('application.index');
 
-Route::get('/application/{id}', [
-AttendanceApplicationController::class, 'show'
+// 管理者ログイン
+Route::get('/admin/login', function () {
+    return view('admin.admin-login');
+})
+    ->middleware('guest')
+    ->name('admin.login');
+
+Route::post('/admin/login', [
+    AuthenticatedSessionController::class, 'store'
 ])
-    ->middleware('auth')
-    ->whereNumber('id')
-    ->name('application.show');
+    ->middleware(['guest', 'throttle:login'])
+    ->name('admin.login.store');
+
+// 管理者用ルート
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    Route::get('/admin/attendance/list', function () {
+    return view('admin.temporary');
+})
+    ->name('admin.attendance.list');
+
+    Route::post('/admin/logout', [
+        AuthenticatedSessionController::class, 'destroy'
+    ])
+        ->name('admin.logout');
+});
