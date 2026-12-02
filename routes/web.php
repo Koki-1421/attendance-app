@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AttendanceController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AttendanceApplicationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,3 +40,16 @@ Route::post('/attendance/{id}', [AttendanceController::class, 'apply'])
     ->middleware('auth')
     ->whereNumber('id')
     ->name('attendance.apply');
+
+Route::get('/stamp_correction_request/list', [
+AttendanceApplicationController::class, 'index'
+])
+    ->middleware('auth')
+    ->name('application.index');
+
+Route::get('/application/{id}', [
+AttendanceApplicationController::class, 'show'
+])
+    ->middleware('auth')
+    ->whereNumber('id')
+    ->name('application.show');
