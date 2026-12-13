@@ -4,53 +4,108 @@ namespace Database\Seeders;
 
 use App\Models\AttendanceRecord;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 class AttendanceRecordSeeder extends Seeder
 {
+    private const PAST_MONTH_COUNT = 5;
+
+    private const PAST_MONTH_WORKDAYS = 15;
+
+    /**
+     * レポート検証用の勤怠記録を生成する。
+     */
     public function run(): void
     {
-        $userA = User::where('email', 'user1@example.com')->firstOrFail();
-        $userB = User::where('email', 'user2@example.com')->firstOrFail();
+        $user = User::where('email', 'user1@example.com')
+            ->firstOrFail();
 
-        $records = [
-            [
-                'user_id' => $userA->id,
-                'date' => '2026-11-20',
-                'clock_in' => '09:00:00',
-                'clock_out' => '18:00:00',
-            ],
-            [
-                'user_id' => $userA->id,
-                'date' => '2026-11-21',
-                'clock_in' => '09:15:00',
-                'clock_out' => '18:30:00',
-            ],
-            [
-                'user_id' => $userA->id,
-                'date' => '2026-11-22',
-                'clock_in' => '08:50:00',
-                'clock_out' => '17:45:00',
-            ],
-            [
-                'user_id' => $userB->id,
-                'date' => '2026-11-20',
-                'clock_in' => '10:00:00',
-                'clock_out' => '19:00:00',
-            ],
-        ];
+        $currentMonth = Carbon::today()->startOfMonth();
 
-        foreach ($records as $record) {
-            AttendanceRecord::updateOrCreate(
-                [
-                    'user_id' => $record['user_id'],
-                    'date' => $record['date'],
-                ],
-                [
-                    'clock_in' => $record['clock_in'],
-                    'clock_out' => $record['clock_out'],
-                ]
-            );
+        foreach (range(self::PAST_MONTH_COUNT, 1) as $offset) {
+            $month = $currentMonth->copy()->subMonths($offset);
+
+            $this->weekdays($month, self::PAST_MONTH_WORKDAYS)
+                ->each(function (Carbon $date) use ($user): void {
+                    $this->createRecord(
+                        $user,
+                        $date,
+                        '09:00:00',
+                        '18:00:00'
+                    );
+                });
         }
+
+        $patterns = collect([
+            ['clock_in' => '09:00:00', 'clock_out' => '18:00:00', 'days' => 10],
+            ['clock_in' => '09:00:00', 'clock_out' => '20:00:00', 'days' => 3],
+            ['clock_in' => '09:30:00', 'clock_out' => '18:00:00', 'days' => 2],
+            ['clock_in' => '09:00:00', 'clock_out' => '17:00:00', 'days' => 1],
+            ['clock_in' => '08:00:00', 'clock_out' => '21:00:00', 'days' => 1],
+        ])->flatMap(
+            fn (array $pattern): array => array_fill(
+                0,
+                $pattern['days'],
+                $pattern
+            )
+        );
+
+        $this->weekdays($currentMonth, $patterns->count())
+            ->each(function (Carbon $date, int $index) use (
+                $user,
+                $patterns
+            ): void {
+                $pattern = $patterns->get($index);
+
+                $this->createRecord(
+                    $user,
+                    $date,
+                    $pattern['clock_in'],
+                    $pattern['clock_out']
+                );
+            });
+    }
+
+    /**
+     * 指定月の月初から必要な日数分の平日を取得する。
+     *
+     * @return Collection<int, Carbon>
+     */
+    private function weekdays(
+        Carbon $month,
+        int $count
+    ): Collection {
+        return collect(range(1, $month->daysInMonth))
+            ->map(
+                fn (int $day): Carbon => $month->copy()->day($day)
+            )
+            ->filter(
+                fn (Carbon $date): bool => $date->isWeekday()
+            )
+            ->take($count)
+            ->values();
+    }
+
+    /**
+     * 指定日の勤怠記録を登録または更新する。
+     */
+    private function createRecord(
+        User $user,
+        Carbon $date,
+        string $clockIn,
+        string $clockOut
+    ): void {
+        AttendanceRecord::updateOrCreate(
+            [
+                'user_id' => $user->id,
+                'date' => $date->toDateString(),
+            ],
+            [
+                'clock_in' => $clockIn,
+                'clock_out' => $clockOut,
+            ]
+        );
     }
 }
