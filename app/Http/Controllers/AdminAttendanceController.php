@@ -13,6 +13,12 @@ use Illuminate\View\View;
 
 class AdminAttendanceController extends Controller
 {
+    /**
+     * 指定日の一般ユーザーの勤怠一覧を表示する。
+     *
+     * @param  Request  $request  表示対象日を含むリクエスト
+     * @return View 管理者用勤怠一覧画面
+     */
     public function index(Request $request): View
     {
         $request->validate([
@@ -73,6 +79,12 @@ class AdminAttendanceController extends Controller
         ));
     }
 
+    /**
+     * 指定された勤怠記録の詳細を表示する。
+     *
+     * @param  int  $id  勤怠記録ID
+     * @return View 管理者用勤怠詳細画面
+     */
     public function show(int $id): View
     {
         $record = AttendanceRecord::with(['user', 'breaks'])
@@ -113,6 +125,13 @@ class AdminAttendanceController extends Controller
         ));
     }
 
+    /**
+     * 勤怠記録と休憩記録を管理者権限で直接更新する。
+     *
+     * @param  AttendanceCorrectionRequest  $request  検証済みの勤怠修正リクエスト
+     * @param  int  $id  勤怠記録ID
+     * @return RedirectResponse 勤怠詳細画面などへのリダイレクト
+     */
     public function update(
         AttendanceCorrectionRequest $request,
         int $id

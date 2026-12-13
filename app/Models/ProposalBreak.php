@@ -16,6 +16,9 @@ class ProposalBreak extends Model
         'break_out',
     ];
 
+    /**
+     * 申請用休憩記録に紐づく修正申請のリレーション。
+     */
     public function attendanceCorrectRequest(): BelongsTo
     {
         return $this->belongsTo(AttendanceCorrectRequest::class);

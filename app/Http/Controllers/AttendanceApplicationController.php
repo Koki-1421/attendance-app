@@ -9,6 +9,12 @@ use Illuminate\View\View;
 
 class AttendanceApplicationController extends Controller
 {
+    /**
+     * ユーザーの権限に応じた修正申請一覧を表示する。
+     * 管理者には全申請、一般ユーザーには自身の申請を表示する。
+     *
+     * @return View 修正申請一覧画面
+     */
     public function index(): View
     {
         $user = Auth::user();
@@ -50,6 +56,12 @@ class AttendanceApplicationController extends Controller
         ));
     }
 
+    /**
+     * 自身の修正申請に対応する勤怠詳細画面へ遷移する。
+     *
+     * @param  int  $id  修正申請ID
+     * @return RedirectResponse 勤怠詳細画面へのリダイレクト
+     */
     public function show(int $id): RedirectResponse
     {
         $user = Auth::user();

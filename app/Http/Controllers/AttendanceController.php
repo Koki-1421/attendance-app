@@ -13,6 +13,11 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
+    /**
+     * 当日の勤怠状況と打刻画面を表示する。
+     *
+     * @return View 勤怠打刻画面
+     */
     public function index(): View
     {
         $user = Auth::user();
@@ -46,6 +51,12 @@ class AttendanceController extends Controller
         ));
     }
 
+    /**
+     * 出勤・退勤・休憩開始・休憩終了の打刻処理を行う。
+     *
+     * @param  Request  $request  打刻操作を含むリクエスト
+     * @return RedirectResponse 勤怠打刻画面へのリダイレクト
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
@@ -112,6 +123,12 @@ class AttendanceController extends Controller
         return redirect()->route('attendance.index');
     }
 
+    /**
+     * ログインユーザーの月次勤怠一覧を表示する。
+     *
+     * @param  Request  $request  表示対象月を含むリクエスト
+     * @return View 月次勤怠一覧画面
+     */
     public function list(Request $request): View
     {
         $request->validate([
@@ -210,6 +227,13 @@ class AttendanceController extends Controller
         ));
     }
 
+    /**
+     * ログインユーザーの勤怠詳細を表示する。
+     * 承認待ちの修正申請がある場合は申請内容を表示する。
+     *
+     * @param  int  $id  勤怠記録ID
+     * @return View 勤怠詳細画面
+     */
     public function show(int $id): View
     {
         $user = Auth::user();
@@ -268,6 +292,13 @@ class AttendanceController extends Controller
         return view('user.user-detail', compact('user', 'data'));
     }
 
+    /**
+     * 勤怠記録の修正申請と申請用の休憩記録を登録する。
+     *
+     * @param  AttendanceCorrectionRequest  $request  検証済みの修正申請リクエスト
+     * @param  int  $id  勤怠記録ID
+     * @return RedirectResponse 勤怠詳細画面などへのリダイレクト
+     */
     public function apply(
         AttendanceCorrectionRequest $request,
         int $id

@@ -10,6 +10,11 @@ use Illuminate\View\View;
 
 class AdminStaffController extends Controller
 {
+    /**
+     * 一般ユーザーのスタッフ一覧を表示する。
+     *
+     * @return View スタッフ一覧画面
+     */
     public function index(): View
     {
         $users = User::where('admin_status', false)->get();
@@ -17,6 +22,13 @@ class AdminStaffController extends Controller
         return view('admin.staff-list', compact('users'));
     }
 
+    /**
+     * 指定したスタッフの月次勤怠一覧を表示する。
+     *
+     * @param  Request  $request  表示対象月を含むリクエスト
+     * @param  int  $id  対象スタッフのユーザーID
+     * @return View スタッフ別月次勤怠一覧画面
+     */
     public function attendanceList(Request $request, int $id): View
     {
         $request->validate([

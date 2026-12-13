@@ -18,6 +18,9 @@ class BreakRecord extends Model
         'break_out',
     ];
 
+    /**
+     * 休憩記録に紐づく勤怠記録のリレーション。
+     */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
