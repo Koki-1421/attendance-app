@@ -94,6 +94,11 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
         ->whereNumber('id')
         ->name('admin.staff.attendance.list');
 
+    Route::post('/export', [
+        AdminStaffController::class, 'export',
+    ])
+        ->name('admin.attendance.export');
+
     Route::get('/stamp_correction_request/approve/{id}', [
         AdminApplicationController::class, 'show',
     ])
