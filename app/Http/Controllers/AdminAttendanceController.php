@@ -7,6 +7,9 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Http\Requests\AttendanceCorrectionRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 class AdminAttendanceController extends Controller
 {
@@ -69,4 +72,109 @@ class AdminAttendanceController extends Controller
             'attendanceRecords'
         ));
     }
+
+    public function show(int $id): View
+{
+    $record = AttendanceRecord::with(['user', 'breaks'])
+        ->findOrFail($id);
+
+    $user = $record->user;
+
+    $breaks = [];
+
+    foreach ($record->breaks as $break) {
+        $breaks[] = [
+            'break_in' => $break->break_in
+                ? Carbon::parse($break->break_in)->format('H:i')
+                : '',
+            'break_out' => $break->break_out
+                ? Carbon::parse($break->break_out)->format('H:i')
+                : '',
+        ];
+    }
+
+    $attendanceRecord = [
+        'id' => $record->id,
+        'year' => $record->date->format('Y年'),
+        'date' => $record->date->format('n月j日'),
+        'clock_in' => $record->clock_in
+            ? Carbon::parse($record->clock_in)->format('H:i')
+            : '',
+        'clock_out' => $record->clock_out
+            ? Carbon::parse($record->clock_out)->format('H:i')
+            : '',
+        'breaks' => $breaks,
+        'comment' => $record->comment,
+    ];
+
+    return view('admin.admin-detail', compact(
+        'user',
+        'attendanceRecord'
+    ));
+}
+
+public function update(
+    AttendanceCorrectionRequest $request,
+    int $id
+): RedirectResponse {
+    $validated = $request->validated();
+
+    $breakIns = $validated['new_break_in'] ?? [];
+    $breakOuts = $validated['new_break_out'] ?? [];
+
+    $indexes = array_unique(array_merge(
+        array_keys($breakIns),
+        array_keys($breakOuts)
+    ));
+
+    foreach ($indexes as $index) {
+        $breakIn = $breakIns[$index] ?? null;
+        $breakOut = $breakOuts[$index] ?? null;
+
+        if (($breakIn === null) !== ($breakOut === null)) {
+            return back()->withErrors([
+                "new_break_in.$index" =>
+                    '休憩開始・終了時間を両方入力してください'
+            ])->withInput();
+        }
+    }
+
+    return DB::transaction(function () use (
+        $id,
+        $validated,
+        $breakIns,
+        $breakOuts,
+        $indexes
+    ) {
+        $attendanceRecord = AttendanceRecord::lockForUpdate()
+            ->findOrFail($id);
+
+        $attendanceRecord->update([
+            'clock_in' => $validated['new_clock_in'],
+            'clock_out' => $validated['new_clock_out'],
+            'comment' => $validated['comment'],
+        ]);
+
+        $attendanceRecord->breaks()->delete();
+
+        foreach ($indexes as $index) {
+            $breakIn = $breakIns[$index] ?? null;
+            $breakOut = $breakOuts[$index] ?? null;
+
+            if ($breakIn === null && $breakOut === null) {
+                continue;
+            }
+
+            $attendanceRecord->breaks()->create([
+                'break_in' => $breakIn,
+                'break_out' => $breakOut,
+            ]);
+        }
+
+        return redirect()->route(
+            'admin.attendance.show',
+            ['id' => $id]
+        );
+    });
+}
 }

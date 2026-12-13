@@ -64,6 +64,17 @@ Route::middleware(['auth', 'admin'])->group(function () {
         AdminAttendanceController::class, 'index'
     ])
         ->name('admin.attendance.list');
+    Route::get('/admin/attendance/{id}', [
+    AdminAttendanceController::class, 'show'
+])
+    ->whereNumber('id')
+    ->name('admin.attendance.show');
+
+    Route::post('/admin/attendance/{id}', [
+    AdminAttendanceController::class, 'update'
+])
+    ->whereNumber('id')
+    ->name('admin.attendance.update');
 
     Route::post('/admin/logout', [
         AuthenticatedSessionController::class, 'destroy'
