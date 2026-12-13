@@ -17,7 +17,7 @@ trait CreatesApplication
 
         $app->make(Kernel::class)->bootstrap();
 
-        if (!$app->environment('testing')) {
+        if (! $app->environment('testing')) {
             throw new RuntimeException(
                 'テスト環境ではありません。'
             );

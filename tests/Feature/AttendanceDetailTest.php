@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\AttendanceRecord;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -30,7 +30,7 @@ class AttendanceDetailTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get('/attendance/' . $attendanceRecord->id)
+            ->get('/attendance/'.$attendanceRecord->id)
             ->assertOk()
             ->assertViewIs('user.user-detail')
             ->assertSee('テストユーザーA');
@@ -64,7 +64,7 @@ class AttendanceDetailTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get('/attendance/' . $attendanceRecord->id)
+            ->get('/attendance/'.$attendanceRecord->id)
             ->assertOk()
             ->assertSee('2026年')
             ->assertSee('12月10日')
@@ -90,7 +90,7 @@ class AttendanceDetailTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get('/attendance/' . $attendanceRecord->id)
+            ->get('/attendance/'.$attendanceRecord->id)
             ->assertOk()
             ->assertSee('value="09:00"', false)
             ->assertSee('value="18:00"', false)
@@ -127,7 +127,7 @@ class AttendanceDetailTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get('/attendance/' . $attendanceRecord->id)
+            ->get('/attendance/'.$attendanceRecord->id)
             ->assertOk()
             ->assertSee('value="12:00"', false)
             ->assertSee('value="13:00"', false)

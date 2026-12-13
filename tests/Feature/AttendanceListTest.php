@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\AttendanceRecord;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -216,13 +216,13 @@ class AttendanceListTest extends TestCase
             'clock_out' => '18:00:00',
         ]);
 
-        $detailUrl = url('/attendance/' . $attendanceRecord->id);
+        $detailUrl = url('/attendance/'.$attendanceRecord->id);
 
         $this->actingAs($user)
             ->get('/attendance/list')
             ->assertOk()
             ->assertSee('詳細')
-            ->assertSee('href="' . $detailUrl . '"', false);
+            ->assertSee('href="'.$detailUrl.'"', false);
 
         $this->get($detailUrl)
             ->assertOk()

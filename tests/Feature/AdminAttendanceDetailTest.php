@@ -138,7 +138,7 @@ class AdminAttendanceDetailTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/admin/attendance/' . $attendanceRecord->id;
+        $url = '/admin/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -150,8 +150,7 @@ class AdminAttendanceDetailTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_clock_out' =>
-                    '出勤時間もしくは退勤時間が不適切な値です',
+                'new_clock_out' => '出勤時間もしくは退勤時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -170,7 +169,7 @@ class AdminAttendanceDetailTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/admin/attendance/' . $attendanceRecord->id;
+        $url = '/admin/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -181,8 +180,7 @@ class AdminAttendanceDetailTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_break_in.0' =>
-                    '休憩時間が不適切な値です',
+                'new_break_in.0' => '休憩時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -199,7 +197,7 @@ class AdminAttendanceDetailTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/admin/attendance/' . $attendanceRecord->id;
+        $url = '/admin/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -209,8 +207,7 @@ class AdminAttendanceDetailTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_break_out.0' =>
-                    '休憩時間もしくは退勤時間が不適切な値です',
+                'new_break_out.0' => '休憩時間もしくは退勤時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -229,7 +226,7 @@ class AdminAttendanceDetailTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/admin/attendance/' . $attendanceRecord->id;
+        $url = '/admin/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 

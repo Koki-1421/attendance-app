@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceCorrectRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use App\Models\AttendanceCorrectRequest;
 
 class AttendanceApplicationController extends Controller
 {
@@ -14,17 +14,17 @@ class AttendanceApplicationController extends Controller
         $user = Auth::user();
 
         if ($user->admin_status) {
-    $applications = AttendanceCorrectRequest::with([
-        'user',
-        'attendanceRecord',
-    ])
-        ->latest('application_date')
-        ->get();
+            $applications = AttendanceCorrectRequest::with([
+                'user',
+                'attendanceRecord',
+            ])
+                ->latest('application_date')
+                ->get();
 
-    return view('admin.admin-application-list', compact(
-        'applications'
-    ));
-}
+            return view('admin.admin-application-list', compact(
+                'applications'
+            ));
+        }
 
         $applications = $user
             ->attendanceCorrectRequests()
@@ -51,15 +51,15 @@ class AttendanceApplicationController extends Controller
     }
 
     public function show(int $id): RedirectResponse
-{
-    $user = Auth::user();
+    {
+        $user = Auth::user();
 
-    $application = $user
-        ->attendanceCorrectRequests()
-        ->findOrFail($id);
+        $application = $user
+            ->attendanceCorrectRequests()
+            ->findOrFail($id);
 
-    return redirect()->route('attendance.show', [
-        'id' => $application->attendance_record_id,
-    ]);
-}
+        return redirect()->route('attendance.show', [
+            'id' => $application->attendance_record_id,
+        ]);
+    }
 }

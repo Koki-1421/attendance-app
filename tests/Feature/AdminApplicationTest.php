@@ -121,8 +121,8 @@ class AdminApplicationTest extends TestCase
         string $tabId
     ): string {
         $pattern = '/<div class="tab__content" id="'
-            . preg_quote($tabId, '/')
-            . '">(.*?)<\/div>/s';
+            .preg_quote($tabId, '/')
+            .'">(.*?)<\/div>/s';
 
         $result = preg_match($pattern, $html, $matches);
 
@@ -179,9 +179,9 @@ class AdminApplicationTest extends TestCase
             );
 
             $this->assertStringContainsString(
-                'href="' . route('admin.application.show', [
+                'href="'.route('admin.application.show', [
                     'id' => $application->id,
-                ]) . '"',
+                ]).'"',
                 $pendingContent
             );
         }
@@ -248,9 +248,9 @@ class AdminApplicationTest extends TestCase
             );
 
             $this->assertStringContainsString(
-                'href="' . route('admin.application.show', [
+                'href="'.route('admin.application.show', [
                     'id' => $application->id,
-                ]) . '"',
+                ]).'"',
                 $approvedContent
             );
         }
@@ -306,7 +306,7 @@ class AdminApplicationTest extends TestCase
 
         $this->get('/stamp_correction_request/list')
             ->assertOk()
-            ->assertSee('href="' . $detailUrl . '"', false);
+            ->assertSee('href="'.$detailUrl.'"', false);
 
         $this->get($detailUrl)
             ->assertOk()
@@ -331,7 +331,7 @@ class AdminApplicationTest extends TestCase
             ->assertSee('value="15:00"', false)
             ->assertSee('value="15:30"', false)
             ->assertSee('打刻時刻の修正')
-            ->assertSee('action="' . $approveUrl . '"', false)
+            ->assertSee('action="'.$approveUrl.'"', false)
             ->assertSee(
                 '<button class="applied-form__button--submit" type="submit">承認</button>',
                 false

@@ -99,7 +99,7 @@ class AdminStaffTest extends TestCase
             ]);
 
             $response->assertSee(
-                'href="' . $url . '"',
+                'href="'.$url.'"',
                 false
             );
         }
@@ -172,7 +172,7 @@ class AdminStaffTest extends TestCase
 
         $this->get('/admin/staff/list')
             ->assertOk()
-            ->assertSee('href="' . $url . '"', false);
+            ->assertSee('href="'.$url.'"', false);
 
         $response = $this->get($url);
 
@@ -263,9 +263,9 @@ class AdminStaffTest extends TestCase
             ->assertSee('2026/12')
             ->assertSee('href="?date=2026-11-01"', false);
 
-        $this->get($url . '?date=2026-11-01')
+        $this->get($url.'?date=2026-11-01')
             ->assertOk()
-            ->assertSee($user->name . 'さんの勤怠')
+            ->assertSee($user->name.'さんの勤怠')
             ->assertSee('2026/11')
             ->assertSeeInOrder([
                 '11/10(火)',
@@ -333,9 +333,9 @@ class AdminStaffTest extends TestCase
             ->assertSee('2026/12')
             ->assertSee('href="?date=2027-01-01"', false);
 
-        $this->get($url . '?date=2027-01-01')
+        $this->get($url.'?date=2027-01-01')
             ->assertOk()
-            ->assertSee($user->name . 'さんの勤怠')
+            ->assertSee($user->name.'さんの勤怠')
             ->assertSee('2027/01')
             ->assertSeeInOrder([
                 '01/10(日)',
@@ -409,8 +409,8 @@ class AdminStaffTest extends TestCase
 
         $this->get($listUrl)
             ->assertOk()
-            ->assertSee('href="' . $detailUrl . '"', false)
-            ->assertSee('href="' . $otherDetailUrl . '"', false);
+            ->assertSee('href="'.$detailUrl.'"', false)
+            ->assertSee('href="'.$otherDetailUrl.'"', false);
 
         $this->get($detailUrl)
             ->assertOk()
