@@ -4,6 +4,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceApplicationController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\AdminAttendanceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -59,10 +60,10 @@ Route::post('/admin/login', [
 // 管理者用ルート
 Route::middleware(['auth', 'admin'])->group(function () {
 
-    Route::get('/admin/attendance/list', function () {
-    return view('admin.temporary');
-})
-    ->name('admin.attendance.list');
+    Route::get('/admin/attendance/list', [
+        AdminAttendanceController::class, 'index'
+    ])
+        ->name('admin.attendance.list');
 
     Route::post('/admin/logout', [
         AuthenticatedSessionController::class, 'destroy'
