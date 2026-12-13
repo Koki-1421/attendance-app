@@ -6,11 +6,22 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class AttendanceCorrectionRequest extends FormRequest
 {
+    /**
+     * リクエストの実行を許可する。
+     * アクセス権限の確認はルートやController側で行う。
+     *
+     * @return bool リクエストの許可状態
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * 勤怠修正に関するバリデーションルールを定義する。
+     *
+     * @return array<string, array<int, string>> バリデーションルール
+     */
     public function rules(): array
     {
         return [
@@ -59,6 +70,11 @@ class AttendanceCorrectionRequest extends FormRequest
         ];
     }
 
+    /**
+     * 勤怠修正に関する日本語のエラーメッセージを定義する。
+     *
+     * @return array<string, string> バリデーションメッセージ
+     */
     public function messages(): array
     {
         return [

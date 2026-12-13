@@ -10,6 +10,12 @@ use Illuminate\View\View;
 
 class AdminApplicationController extends Controller
 {
+    /**
+     * 指定された修正申請の詳細を表示する。
+     *
+     * @param  int  $id  修正申請ID
+     * @return View 管理者用修正申請詳細画面
+     */
     public function show(int $id): View
     {
         $application = AttendanceCorrectRequest::with([
@@ -25,6 +31,13 @@ class AdminApplicationController extends Controller
         ));
     }
 
+    /**
+     * 修正申請を承認し、申請内容を実際の勤怠記録に反映する。
+     * 勤怠・休憩記録の更新と承認状態の変更を一括で行う。
+     *
+     * @param  int  $id  修正申請ID
+     * @return RedirectResponse 修正申請詳細画面へのリダイレクト
+     */
     public function approve(int $id): RedirectResponse
     {
         return DB::transaction(function () use ($id) {

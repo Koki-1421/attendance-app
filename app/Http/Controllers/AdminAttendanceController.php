@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AttendanceCorrectionRequest;
 use App\Models\AttendanceRecord;
+use App\Models\BreakRecord;
 use App\Models\User;
+use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,8 +15,17 @@ use Illuminate\View\View;
 
 class AdminAttendanceController extends Controller
 {
-    public function index(Request $request): View
-    {
+    /**
+     * 指定日の一般ユーザーの勤怠一覧を表示する。
+     *
+     * @param  Request  $request  表示対象日を含むリクエスト
+     * @param  AttendanceService  $attendanceService  共通勤怠処理
+     * @return View 管理者用勤怠一覧画面
+     */
+    public function index(
+        Request $request,
+        AttendanceService $attendanceService
+    ): View {
         $request->validate([
             'date' => 'nullable|date_format:Y-m-d',
         ]);
@@ -34,34 +45,22 @@ class AdminAttendanceController extends Controller
             ->get();
 
         foreach ($attendanceRecords as $attendance) {
-            $totalBreakMinutes = 0;
-
-            foreach ($attendance->breaks as $break) {
-                if ($break->break_in && $break->break_out) {
-                    $totalBreakMinutes += (int) Carbon::parse($break->break_in)
-                        ->diffInMinutes(Carbon::parse($break->break_out));
-                }
-            }
-
-            $attendance->total_break_time = sprintf(
-                '%02d:%02d',
-                intdiv($totalBreakMinutes, 60),
-                $totalBreakMinutes % 60
+            $breakMinutes = $attendanceService->calculateBreakMinutes(
+                $attendance
             );
 
-            $attendance->total_time = null;
+            $attendance->total_break_time = $attendanceService->formatMinutes(
+                $breakMinutes
+            );
 
-            if ($attendance->clock_in && $attendance->clock_out) {
-                $workingMinutes = (int) Carbon::parse($attendance->clock_in)
-                    ->diffInMinutes(Carbon::parse($attendance->clock_out))
-                    - $totalBreakMinutes;
+            $workingMinutes = $attendanceService->calculateWorkingMinutes(
+                $attendance,
+                $breakMinutes
+            );
 
-                $attendance->total_time = sprintf(
-                    '%02d:%02d',
-                    intdiv($workingMinutes, 60),
-                    $workingMinutes % 60
-                );
-            }
+            $attendance->total_time = $workingMinutes !== null
+                ? $attendanceService->formatMinutes($workingMinutes)
+                : null;
         }
 
         return view('admin.admin-attendance-list', compact(
@@ -73,6 +72,12 @@ class AdminAttendanceController extends Controller
         ));
     }
 
+    /**
+     * 指定された勤怠記録の詳細を表示する。
+     *
+     * @param  int  $id  勤怠記録ID
+     * @return View 管理者用勤怠詳細画面
+     */
     public function show(int $id): View
     {
         $record = AttendanceRecord::with(['user', 'breaks'])
@@ -80,18 +85,18 @@ class AdminAttendanceController extends Controller
 
         $user = $record->user;
 
-        $breaks = [];
-
-        foreach ($record->breaks as $break) {
-            $breaks[] = [
-                'break_in' => $break->break_in
-                    ? Carbon::parse($break->break_in)->format('H:i')
-                    : '',
-                'break_out' => $break->break_out
-                    ? Carbon::parse($break->break_out)->format('H:i')
-                    : '',
-            ];
-        }
+        $breaks = $record->breaks->map(
+            function (BreakRecord $break): array {
+                return [
+                    'break_in' => $break->break_in
+                        ? Carbon::parse($break->break_in)->format('H:i')
+                        : '',
+                    'break_out' => $break->break_out
+                        ? Carbon::parse($break->break_out)->format('H:i')
+                        : '',
+                ];
+            }
+        )->all();
 
         $attendanceRecord = [
             'id' => $record->id,
@@ -113,6 +118,13 @@ class AdminAttendanceController extends Controller
         ));
     }
 
+    /**
+     * 勤怠記録と休憩記録を管理者権限で直接更新する。
+     *
+     * @param  AttendanceCorrectionRequest  $request  検証済みの勤怠修正リクエスト
+     * @param  int  $id  勤怠記録ID
+     * @return RedirectResponse 勤怠詳細画面などへのリダイレクト
+     */
     public function update(
         AttendanceCorrectionRequest $request,
         int $id
@@ -144,7 +156,7 @@ class AdminAttendanceController extends Controller
             $breakIns,
             $breakOuts,
             $indexes
-        ) {
+        ): RedirectResponse {
             $attendanceRecord = AttendanceRecord::lockForUpdate()
                 ->findOrFail($id);
 

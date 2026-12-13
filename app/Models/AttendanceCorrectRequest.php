@@ -27,16 +27,25 @@ class AttendanceCorrectRequest extends Model
         'application_date' => 'datetime',
     ];
 
+    /**
+     * 修正申請に紐づくユーザーのリレーション。
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * 修正対象の勤怠記録のリレーション。
+     */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
     }
 
+    /**
+     * 申請された休憩記録のリレーション。
+     */
     public function proposalBreaks(): HasMany
     {
         return $this->hasMany(ProposalBreak::class);
