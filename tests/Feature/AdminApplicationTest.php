@@ -567,7 +567,7 @@ class AdminApplicationTest extends TestCase
             ->assertSee('value="15:00"', false)
             ->assertSee('value="15:30"', false)
             ->assertSee('打刻時刻の修正')
-            ->assertDontSee('承認待ちのため修正できません');
+            ->assertDontSee('承認待ちのため修正はできません。');
 
         $response = $this->get('/stamp_correction_request/list');
 

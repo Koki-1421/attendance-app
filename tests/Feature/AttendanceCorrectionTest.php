@@ -533,6 +533,6 @@ class AttendanceCorrectionTest extends TestCase
             })
             ->assertSee('12月10日')
             ->assertSee('出勤時刻の修正')
-            ->assertSee('承認待ちのため修正できません');
+            ->assertSee('承認待ちのため修正はできません。');
     }
 }

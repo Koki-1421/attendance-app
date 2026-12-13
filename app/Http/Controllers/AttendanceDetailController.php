@@ -133,7 +133,7 @@ class AttendanceDetailController extends Controller
                 return redirect()
                     ->route('attendance.show', ['id' => $id])
                     ->withErrors([
-                        'application' => '承認待ちのため修正できません',
+                        'application' => '承認待ちのため修正はできません。',
                     ]);
             }
 
