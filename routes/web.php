@@ -1,12 +1,12 @@
 <?php
 
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\AttendanceApplicationController;
-use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\AdminApplicationController;
 use App\Http\Controllers\AdminAttendanceController;
 use App\Http\Controllers\AdminStaffController;
-use App\Http\Controllers\AdminApplicationController;
+use App\Http\Controllers\AttendanceApplicationController;
+use App\Http\Controllers\AttendanceController;
+use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -33,7 +33,7 @@ Route::middleware(['auth', 'user'])->group(function () {
         ->name('attendance.apply');
 
     Route::get('/application/{id}', [
-        AttendanceApplicationController::class, 'show'
+        AttendanceApplicationController::class, 'show',
     ])
         ->whereNumber('id')
         ->name('application.show');
@@ -41,7 +41,7 @@ Route::middleware(['auth', 'user'])->group(function () {
 
 // 修正申請一覧（一般ユーザー・管理者共通）
 Route::get('/stamp_correction_request/list', [
-    AttendanceApplicationController::class, 'index'
+    AttendanceApplicationController::class, 'index',
 ])
     ->middleware('auth')
     ->name('application.index');
@@ -54,7 +54,7 @@ Route::get('/admin/login', function () {
     ->name('admin.login');
 
 Route::post('/admin/login', [
-    AuthenticatedSessionController::class, 'store'
+    AuthenticatedSessionController::class, 'store',
 ])
     ->middleware(['guest', 'throttle:login'])
     ->name('admin.login.store');
@@ -63,46 +63,46 @@ Route::post('/admin/login', [
 Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/admin/attendance/list', [
-        AdminAttendanceController::class, 'index'
+        AdminAttendanceController::class, 'index',
     ])
         ->name('admin.attendance.list');
     Route::get('/admin/attendance/{id}', [
-    AdminAttendanceController::class, 'show'
-])
-    ->whereNumber('id')
-    ->name('admin.attendance.show');
+        AdminAttendanceController::class, 'show',
+    ])
+        ->whereNumber('id')
+        ->name('admin.attendance.show');
 
     Route::post('/admin/attendance/{id}', [
-    AdminAttendanceController::class, 'update'
-])
-    ->whereNumber('id')
-    ->name('admin.attendance.update');
+        AdminAttendanceController::class, 'update',
+    ])
+        ->whereNumber('id')
+        ->name('admin.attendance.update');
 
     Route::get('/admin/staff/list', [
-    AdminStaffController::class, 'index'
-])
-    ->name('admin.staff.list');
+        AdminStaffController::class, 'index',
+    ])
+        ->name('admin.staff.list');
 
     Route::get('/admin/attendance/staff/{id}', [
-    AdminStaffController::class, 'attendanceList'
-])
-    ->whereNumber('id')
-    ->name('admin.staff.attendance.list');
+        AdminStaffController::class, 'attendanceList',
+    ])
+        ->whereNumber('id')
+        ->name('admin.staff.attendance.list');
 
     Route::get('/stamp_correction_request/approve/{id}', [
-    AdminApplicationController::class, 'show'
-])
-    ->whereNumber('id')
-    ->name('admin.application.show');
+        AdminApplicationController::class, 'show',
+    ])
+        ->whereNumber('id')
+        ->name('admin.application.show');
 
-Route::post('/stamp_correction_request/approve/{id}', [
-    AdminApplicationController::class, 'approve'
-])
-    ->whereNumber('id')
-    ->name('admin.application.approve');
+    Route::post('/stamp_correction_request/approve/{id}', [
+        AdminApplicationController::class, 'approve',
+    ])
+        ->whereNumber('id')
+        ->name('admin.application.approve');
 
     Route::post('/admin/logout', [
-        AuthenticatedSessionController::class, 'destroy'
+        AuthenticatedSessionController::class, 'destroy',
     ])
         ->name('admin.logout');
 });

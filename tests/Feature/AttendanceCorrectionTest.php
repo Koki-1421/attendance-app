@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\AttendanceCorrectRequest;
 use App\Models\AttendanceRecord;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\AttendanceCorrectRequest;
 
 class AttendanceCorrectionTest extends TestCase
 {
@@ -78,7 +78,7 @@ class AttendanceCorrectionTest extends TestCase
             ]);
     }
 
-        private function createApplicationListData(): User
+    private function createApplicationListData(): User
     {
         $user = User::factory()->create([
             'admin_status' => false,
@@ -133,13 +133,13 @@ class AttendanceCorrectionTest extends TestCase
         return $user;
     }
 
-        private function getTabContent(
+    private function getTabContent(
         string $html,
         string $tabId
     ): string {
         $pattern = '/<div class="tab__content" id="'
-            . preg_quote($tabId, '/')
-            . '">(.*?)<\/div>/s';
+            .preg_quote($tabId, '/')
+            .'">(.*?)<\/div>/s';
 
         $result = preg_match($pattern, $html, $matches);
 
@@ -156,7 +156,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/' . $attendanceRecord->id;
+        $url = '/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -168,8 +168,7 @@ class AttendanceCorrectionTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_clock_out' =>
-                    '出勤時間が不適切な値です',
+                'new_clock_out' => '出勤時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -192,7 +191,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/' . $attendanceRecord->id;
+        $url = '/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -203,8 +202,7 @@ class AttendanceCorrectionTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_break_in.0' =>
-                    '休憩時間が不適切な値です',
+                'new_break_in.0' => '休憩時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -227,7 +225,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/' . $attendanceRecord->id;
+        $url = '/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -237,8 +235,7 @@ class AttendanceCorrectionTest extends TestCase
             ->post($url, $data)
             ->assertRedirect($url)
             ->assertSessionHasErrors([
-                'new_break_out.0' =>
-                    '休憩時間もしくは退勤時間が不適切な値です',
+                'new_break_out.0' => '休憩時間もしくは退勤時間が不適切な値です',
             ]);
 
         $this->get($url)
@@ -263,7 +260,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/' . $attendanceRecord->id;
+        $url = '/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -287,14 +284,15 @@ class AttendanceCorrectionTest extends TestCase
 
         $this->assertDatabaseCount('proposal_breaks', 0);
     }
-        /**
+
+    /**
      * 修正申請が登録され、管理者側に反映される。
      */
     public function test_user_can_submit_correction_request(): void
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/' . $attendanceRecord->id;
+        $url = '/attendance/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -373,7 +371,7 @@ class AttendanceCorrectionTest extends TestCase
                 '2026/12/10',
                 '打刻時刻の修正',
             ])
-            ->assertSee('href="' . $detailUrl . '"', false);
+            ->assertSee('href="'.$detailUrl.'"', false);
 
         // 管理者の承認画面に申請内容が表示される。
         $this->get($detailUrl)
@@ -390,7 +388,7 @@ class AttendanceCorrectionTest extends TestCase
             ->assertSee('>承認</button>', false);
     }
 
-        public function test_pending_applications_are_displayed(): void
+    public function test_pending_applications_are_displayed(): void
     {
         $user = $this->createApplicationListData();
 
@@ -434,7 +432,7 @@ class AttendanceCorrectionTest extends TestCase
         );
     }
 
-        public function test_approved_applications_are_displayed(): void
+    public function test_approved_applications_are_displayed(): void
     {
         $user = $this->createApplicationListData();
 
@@ -478,7 +476,7 @@ class AttendanceCorrectionTest extends TestCase
         );
     }
 
-        public function test_application_detail_link_redirects_to_attendance_detail(): void
+    public function test_application_detail_link_redirects_to_attendance_detail(): void
     {
         $user = User::factory()->create([
             'admin_status' => false,
@@ -500,11 +498,11 @@ class AttendanceCorrectionTest extends TestCase
         );
 
         $applicationUrl = url(
-            '/application/' . $application->id
+            '/application/'.$application->id
         );
 
         $attendanceUrl = url(
-            '/attendance/' . $application->attendance_record_id
+            '/attendance/'.$application->attendance_record_id
         );
 
         $this->assertNotEquals(
@@ -517,7 +515,7 @@ class AttendanceCorrectionTest extends TestCase
             ->get('/stamp_correction_request/list')
             ->assertOk()
             ->assertSee(
-                'href="' . $applicationUrl . '"',
+                'href="'.$applicationUrl.'"',
                 false
             );
 
