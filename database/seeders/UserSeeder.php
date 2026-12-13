@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'name' => '管理者',
-                'email' => 'admin@example.com',
+                'email' => 'user3@example.com',
                 'admin_status' => true,
             ],
         ];
