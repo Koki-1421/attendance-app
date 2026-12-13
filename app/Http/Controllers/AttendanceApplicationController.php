@@ -37,18 +37,18 @@ class AttendanceApplicationController extends Controller
             ->latest('application_date')
             ->get();
 
-        $formattedApplications = [];
-
-        foreach ($applications as $application) {
-            $formattedApplications[] = [
-                'id' => $application->id,
-                'approval_status' => $application->approval_status,
-                'date' => $application->new_date->format('Y/m/d'),
-                'comment' => $application->comment,
-                'application_date' => $application
-                    ->application_date->format('Y/m/d'),
-            ];
-        }
+        $formattedApplications = $applications->map(
+            function (AttendanceCorrectRequest $application): array {
+                return [
+                    'id' => $application->id,
+                    'approval_status' => $application->approval_status,
+                    'date' => $application->new_date->format('Y/m/d'),
+                    'comment' => $application->comment,
+                    'application_date' => $application
+                        ->application_date->format('Y/m/d'),
+                ];
+            }
+        )->all();
 
         return view('user.user-application-list', compact(
             'user',

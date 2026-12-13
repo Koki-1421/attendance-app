@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminAttendanceController;
 use App\Http\Controllers\AdminStaffController;
 use App\Http\Controllers\AttendanceApplicationController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceDetailController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -24,11 +25,11 @@ Route::middleware(['auth', 'user'])->group(function () {
     Route::get('/attendance/list', [AttendanceController::class, 'list'])
         ->name('attendance.list');
 
-    Route::get('/attendance/{id}', [AttendanceController::class, 'show'])
+    Route::get('/attendance/{id}', [AttendanceDetailController::class, 'show'])
         ->whereNumber('id')
         ->name('attendance.show');
 
-    Route::post('/attendance/{id}', [AttendanceController::class, 'apply'])
+    Route::post('/attendance/{id}', [AttendanceDetailController::class, 'apply'])
         ->whereNumber('id')
         ->name('attendance.apply');
 
