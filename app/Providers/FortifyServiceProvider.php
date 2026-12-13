@@ -42,10 +42,14 @@ public function register(): void
      * Bootstrap any application services.
      */
     public function boot(): void
-    {
-        Fortify::loginView(function () {
-            return view('user.user-login');
-        });
+{
+    Fortify::loginView(function () {
+        return view('user.user-login');
+    });
+
+    Fortify::registerView(function () {
+        return view('user.register');
+    });
         Fortify::authenticateUsing(function (Request $request) {
     $isAdminLogin = $request->is('admin/login');
 

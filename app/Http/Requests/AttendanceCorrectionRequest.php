@@ -75,7 +75,9 @@ class AttendanceCorrectionRequest extends FormRequest
                 '退勤時間はHH:mm形式で入力してください',
 
             'new_clock_out.after' =>
-                '出勤時間もしくは退勤時間が不適切な値です',
+                $this->routeIs('attendance.apply')
+                    ? '出勤時間が不適切な値です'
+                    : '出勤時間もしくは退勤時間が不適切な値です',
 
             'new_break_in.*.required_with' =>
                 '休憩開始時間を入力してください',
