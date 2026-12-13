@@ -351,8 +351,26 @@ class AttendanceReportTest extends TestCase
         )->firstOrFail();
 
         $this->assertDatabaseCount('users', 3);
-        $this->assertDatabaseCount('attendance_records', 92);
-        $this->assertDatabaseCount('breaks', 92);
+        $this->assertDatabaseCount('attendance_records', 122);
+        $this->assertDatabaseCount('breaks', 122);
+
+        foreach ([
+            'user1@example.com' => 92,
+            'user2@example.com' => 15,
+            'user3@example.com' => 15,
+        ] as $email => $expectedCount) {
+            $seededUser = User::where('email', $email)->firstOrFail();
+
+            $records = $seededUser->attendanceRecords()
+                ->with('breaks')
+                ->get();
+
+            $this->assertCount($expectedCount, $records);
+
+            foreach ($records as $record) {
+                $this->assertCount(1, $record->breaks);
+            }
+        }
 
         $this->assertDatabaseHas('users', [
             'email' => 'user3@example.com',

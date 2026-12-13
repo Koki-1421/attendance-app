@@ -66,6 +66,23 @@ class AttendanceRecordSeeder extends Seeder
                     $pattern['clock_out']
                 );
             });
+
+        $otherUsers = User::whereIn('email', [
+            'user2@example.com',
+            'user3@example.com',
+        ])->get();
+
+        foreach ($otherUsers as $otherUser) {
+            $this->weekdays($currentMonth, self::PAST_MONTH_WORKDAYS)
+                ->each(function (Carbon $date) use ($otherUser): void {
+                    $this->createRecord(
+                        $otherUser,
+                        $date,
+                        '09:00:00',
+                        '18:00:00'
+                    );
+                });
+        }
     }
 
     /**
