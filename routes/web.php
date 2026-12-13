@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\AdminAttendanceController;
 use App\Http\Controllers\AdminStaffController;
+use App\Http\Controllers\AdminApplicationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -87,6 +88,18 @@ Route::middleware(['auth', 'admin'])->group(function () {
 ])
     ->whereNumber('id')
     ->name('admin.staff.attendance.list');
+
+    Route::get('/stamp_correction_request/approve/{id}', [
+    AdminApplicationController::class, 'show'
+])
+    ->whereNumber('id')
+    ->name('admin.application.show');
+
+Route::post('/stamp_correction_request/approve/{id}', [
+    AdminApplicationController::class, 'approve'
+])
+    ->whereNumber('id')
+    ->name('admin.application.approve');
 
     Route::post('/admin/logout', [
         AuthenticatedSessionController::class, 'destroy'
