@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
+    /**
+     * 一般ユーザーと管理者の初期データを生成する。
+     */
     public function run(): void
     {
         $users = [
