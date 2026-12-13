@@ -14,7 +14,7 @@ Route::get('/', function () {
 });
 
 // 一般ユーザー用ルート
-Route::middleware(['auth', 'user'])->group(function () {
+Route::middleware(['auth', 'user', 'verified'])->group(function () {
 
     Route::get('/attendance', [AttendanceController::class, 'index'])
         ->name('attendance.index');
@@ -44,7 +44,7 @@ Route::middleware(['auth', 'user'])->group(function () {
 Route::get('/stamp_correction_request/list', [
     AttendanceApplicationController::class, 'index',
 ])
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('application.index');
 
 // 管理者ログイン
@@ -61,7 +61,7 @@ Route::post('/admin/login', [
     ->name('admin.login.store');
 
 // 管理者用ルート
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'admin', 'verified'])->group(function () {
 
     Route::get('/admin/attendance/list', [
         AdminAttendanceController::class, 'index',
@@ -105,5 +105,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/logout', [
         AuthenticatedSessionController::class, 'destroy',
     ])
+        ->withoutMiddleware('verified')
         ->name('admin.logout');
 });
