@@ -2,10 +2,14 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -27,6 +31,49 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
+        $this->renderable(function (
+            AuthenticationException $e,
+            Request $request
+        ): ?JsonResponse {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
+
+            return null;
+        });
+
+        $this->renderable(function (
+            AccessDeniedHttpException $e,
+            Request $request
+        ): ?JsonResponse {
+            if (
+                $request->is('api/*')
+                && $e->getPrevious() instanceof AuthorizationException
+            ) {
+                return response()->json([
+                    'error' => 'この操作を実行する権限がありません。',
+                ], 403);
+            }
+
+            return null;
+        });
+
+        $this->renderable(function (
+            ValidationException $e,
+            Request $request
+        ): ?JsonResponse {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+
+            return null;
+        });
+
         $this->reportable(function (Throwable $e) {
             //
         });
