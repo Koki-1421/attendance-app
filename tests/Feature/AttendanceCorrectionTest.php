@@ -156,7 +156,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/'.$attendanceRecord->id;
+        $url = '/attendance/detail/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -191,7 +191,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/'.$attendanceRecord->id;
+        $url = '/attendance/detail/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -225,7 +225,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/'.$attendanceRecord->id;
+        $url = '/attendance/detail/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -260,7 +260,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/'.$attendanceRecord->id;
+        $url = '/attendance/detail/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -292,7 +292,7 @@ class AttendanceCorrectionTest extends TestCase
     {
         $attendanceRecord = $this->createAttendanceRecord();
 
-        $url = '/attendance/'.$attendanceRecord->id;
+        $url = '/attendance/detail/'.$attendanceRecord->id;
 
         $data = $this->validCorrectionData();
 
@@ -502,7 +502,7 @@ class AttendanceCorrectionTest extends TestCase
         );
 
         $attendanceUrl = url(
-            '/attendance/'.$application->attendance_record_id
+            '/attendance/detail/'.$application->attendance_record_id
         );
 
         $this->assertNotEquals(

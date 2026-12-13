@@ -29,11 +29,11 @@ Route::middleware(['auth', 'user', 'verified'])->group(function () {
     Route::get('/attendance/report', [AttendanceReportController::class, 'index'])
         ->name('attendance.report');
 
-    Route::get('/attendance/{id}', [AttendanceDetailController::class, 'show'])
+    Route::get('/attendance/detail/{id}', [AttendanceDetailController::class, 'show'])
         ->whereNumber('id')
         ->name('attendance.show');
 
-    Route::post('/attendance/{id}', [AttendanceDetailController::class, 'apply'])
+    Route::post('/attendance/detail/{id}', [AttendanceDetailController::class, 'apply'])
         ->whereNumber('id')
         ->name('attendance.apply');
 
