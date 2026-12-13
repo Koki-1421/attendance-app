@@ -5,6 +5,7 @@ use App\Http\Controllers\AttendanceApplicationController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\AdminAttendanceController;
+use App\Http\Controllers\AdminStaffController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -75,6 +76,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
 ])
     ->whereNumber('id')
     ->name('admin.attendance.update');
+
+    Route::get('/admin/staff/list', [
+    AdminStaffController::class, 'index'
+])
+    ->name('admin.staff.list');
 
     Route::post('/admin/logout', [
         AuthenticatedSessionController::class, 'destroy'
