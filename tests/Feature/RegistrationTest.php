@@ -162,4 +162,46 @@ class RegistrationTest extends TestCase
 
         $response->assertRedirect('/attendance');
     }
+
+    /**
+     * メール形式が不正な場合、指定メッセージを表示する。
+     */
+    public function test_invalid_email_format_is_rejected(): void
+    {
+        $this->from('/register')->post('/register', [
+            'name' => 'テストユーザー',
+            'email' => 'invalid-email',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect('/register')
+            ->assertSessionHasErrors([
+                'email' => 'メールアドレスはメール形式で入力してください',
+            ]);
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertGuest();
+    }
+
+    /**
+     * 登録済みメールアドレスによる会員登録を拒否する。
+     */
+    public function test_duplicate_email_is_rejected(): void
+    {
+        User::factory()->create([
+            'email' => 'registered@example.com',
+        ]);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'テストユーザー',
+            'email' => 'registered@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect('/register')
+            ->assertSessionHasErrors([
+                'email' => 'このメールアドレスは既に登録されています',
+            ]);
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertGuest();
+    }
 }
