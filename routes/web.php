@@ -38,11 +38,11 @@ Route::middleware(['auth', 'user'])->group(function () {
         ->name('application.show');
 });
 
-// 修正申請一覧
+// 修正申請一覧（一般ユーザー・管理者共通）
 Route::get('/stamp_correction_request/list', [
     AttendanceApplicationController::class, 'index'
 ])
-    ->middleware(['auth', 'user'])
+    ->middleware('auth')
     ->name('application.index');
 
 // 管理者ログイン

@@ -5,12 +5,26 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\AttendanceCorrectRequest;
 
 class AttendanceApplicationController extends Controller
 {
     public function index(): View
     {
         $user = Auth::user();
+
+        if ($user->admin_status) {
+    $applications = AttendanceCorrectRequest::with([
+        'user',
+        'attendanceRecord',
+    ])
+        ->latest('application_date')
+        ->get();
+
+    return view('admin.admin-application-list', compact(
+        'applications'
+    ));
+}
 
         $applications = $user
             ->attendanceCorrectRequests()
