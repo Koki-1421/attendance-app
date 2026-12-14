@@ -216,7 +216,7 @@ class AttendanceListTest extends TestCase
             'clock_out' => '18:00:00',
         ]);
 
-        $detailUrl = url('/attendance/'.$attendanceRecord->id);
+        $detailUrl = url('/attendance/detail/'.$attendanceRecord->id);
 
         $this->actingAs($user)
             ->get('/attendance/list')

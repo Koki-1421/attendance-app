@@ -6,6 +6,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class IndexAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * 認証状態にかかわらず勤怠一覧の取得を許可する。
+     */
     public function authorize(): bool
     {
         return true;

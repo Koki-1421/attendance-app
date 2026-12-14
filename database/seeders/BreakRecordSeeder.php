@@ -10,16 +10,19 @@ use Illuminate\Database\Seeder;
 class BreakRecordSeeder extends Seeder
 {
     /**
-     * レポート検証用の休憩記録を生成する。
+     * ダミーユーザーの勤怠に対応する休憩記録を生成する。
      */
     public function run(): void
     {
-        $user = User::where('email', 'user1@example.com')
-            ->firstOrFail();
+        $userIds = User::whereIn('email', [
+            'user1@example.com',
+            'user2@example.com',
+            'user3@example.com',
+        ])->pluck('id');
 
         $month = Carbon::today()->startOfMonth();
 
-        $user->attendanceRecords()
+        AttendanceRecord::whereIn('user_id', $userIds)
             ->whereBetween('date', [
                 $month->copy()->subMonths(5)->toDateString(),
                 $month->copy()->endOfMonth()->toDateString(),

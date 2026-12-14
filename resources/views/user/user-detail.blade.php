@@ -9,7 +9,7 @@
         <div class="detail__header">
             <h1 class="content__header--item">勤怠詳細</h1>
         </div>
-        <form class="form" action="{{ url('/attendance/' . $data['id']) }}" method="post">
+        <form class="form" action="{{ route('attendance.apply', ['id' => $data['id']]) }}" method="post">
             @csrf
 
             @if (is_null($data['application']))
@@ -156,7 +156,7 @@
                 </div>
 
                 <div class="form__button">
-                    <p class="readonly-message">承認待ちのため修正できません</p>
+                    <p class="readonly-message">承認待ちのため修正はできません。</p>
                 </div>
             @endif
 

@@ -94,4 +94,41 @@ class LoginTest extends TestCase
 
         $this->assertGuest();
     }
+
+    /**
+     * 一般ユーザーが正しい情報でログインできる。
+     */
+    public function test_user_can_login(): void
+    {
+        $user = User::factory()->create([
+            'admin_status' => false,
+        ]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/attendance');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    /**
+     * 管理者は一般ユーザー用ログイン画面から認証できない。
+     */
+    public function test_admin_cannot_use_user_login(): void
+    {
+        $user = User::factory()->create([
+            'admin_status' => true,
+        ]);
+
+        $this->from('/login')->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/login')
+            ->assertSessionHasErrors([
+                'email' => 'ログイン情報が登録されていません',
+            ]);
+
+        $this->assertGuest();
+    }
 }

@@ -7,12 +7,22 @@ use App\Http\Controllers\AttendanceApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceDetailController;
 use App\Http\Controllers\AttendanceReportController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// 会員登録・一般ログイン
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('guest:web')
+    ->name('register.store');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware(['guest:web', 'throttle:login'])
+    ->name('login.store');
 
 // 一般ユーザー用ルート
 Route::middleware(['auth', 'user', 'verified'])->group(function () {
@@ -29,11 +39,11 @@ Route::middleware(['auth', 'user', 'verified'])->group(function () {
     Route::get('/attendance/report', [AttendanceReportController::class, 'index'])
         ->name('attendance.report');
 
-    Route::get('/attendance/{id}', [AttendanceDetailController::class, 'show'])
+    Route::get('/attendance/detail/{id}', [AttendanceDetailController::class, 'show'])
         ->whereNumber('id')
         ->name('attendance.show');
 
-    Route::post('/attendance/{id}', [AttendanceDetailController::class, 'apply'])
+    Route::post('/attendance/detail/{id}', [AttendanceDetailController::class, 'apply'])
         ->whereNumber('id')
         ->name('attendance.apply');
 
@@ -59,7 +69,7 @@ Route::get('/admin/login', function () {
     ->name('admin.login');
 
 Route::post('/admin/login', [
-    AuthenticatedSessionController::class, 'store',
+    AuthController::class, 'adminLogin',
 ])
     ->middleware(['guest', 'throttle:login'])
     ->name('admin.login.store');

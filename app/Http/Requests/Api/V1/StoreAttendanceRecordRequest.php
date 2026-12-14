@@ -7,6 +7,9 @@ use Illuminate\Validation\Rule;
 
 class StoreAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * 認証済みユーザーの勤怠登録リクエストを許可する。
+     */
     public function authorize(): bool
     {
         return true;

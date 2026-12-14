@@ -94,4 +94,41 @@ class AdminLoginTest extends TestCase
 
         $this->assertGuest();
     }
+
+    /**
+     * 管理者が正しい情報でログインできる。
+     */
+    public function test_admin_can_login(): void
+    {
+        $user = User::factory()->create([
+            'admin_status' => true,
+        ]);
+
+        $this->post('/admin/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin/attendance/list');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    /**
+     * 一般ユーザーは管理者用ログイン画面から認証できない。
+     */
+    public function test_user_cannot_use_admin_login(): void
+    {
+        $user = User::factory()->create([
+            'admin_status' => false,
+        ]);
+
+        $this->from('/admin/login')->post('/admin/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin/login')
+            ->assertSessionHasErrors([
+                'email' => 'ログイン情報が登録されていません',
+            ]);
+
+        $this->assertGuest();
+    }
 }
